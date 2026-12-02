@@ -1,0 +1,4 @@
+telegram.exe
+steam.exe
+krita.exe
+audacity.exe
