@@ -1,5 +1,18 @@
 package org.example.nkvd;
 
+import java.awt.SystemTray;
+import java.awt.Toolkit;
+import java.awt.TrayIcon;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Optional;
+import java.util.Properties;
 
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -27,20 +40,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-import java.awt.SystemTray;
-import java.awt.Toolkit;
-import java.awt.TrayIcon;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.Optional;
-import java.util.Properties;
-
 public class App extends Application {
 
     private static final DateTimeFormatter TS = DateTimeFormatter.ofPattern("HH:mm:ss");
@@ -56,7 +55,7 @@ public class App extends Application {
     private Stage stage;
     private Scene launcherScene;
     private Scene adminScene;
-    private AnimatedToggleButton startStop;
+    private Animation startStop;
     private Label statusBar;
     private TrayIcon trayIcon;
 
@@ -87,7 +86,7 @@ public class App extends Application {
     public void start(Stage stage) {
         Platform.setImplicitExit(false);   // скрытие окна не завершает приложение
         this.stage = stage;
-        Toolkit.getDefaultToolkit();       // пробуждаем AWT до JavaFX (для трея)
+        Toolkit.getDefaultToolkit();
         loadSettings();
 
         try {
@@ -98,7 +97,6 @@ public class App extends Application {
         }
         watcher.addListener(this::onWatcherEvent);
 
-        // иконка окна — из ресурсов, с защитой от отсутствия файла
         InputStream iconStream = getClass().getResourceAsStream("/icon.png");
         if (iconStream != null) {
             stage.getIcons().add(new Image(iconStream));
@@ -110,8 +108,8 @@ public class App extends Application {
         buildAdmin();
         setupTray();
 
-        stage.setTitle("Роскомнадзор");
-        stage.setMinWidth(650);   // минимальные размеры для главного окна
+        stage.setTitle("Рубеж");
+        stage.setMinWidth(650);
         stage.setMinHeight(600);
         stage.setScene(launcherScene);
         launcherScene.getRoot().setStyle("-fx-background-color: white;");
@@ -121,7 +119,7 @@ public class App extends Application {
 
         stage.setOnCloseRequest(e -> {
             if (watcher.isRunning()) {
-                e.consume();   // мониторинг активен — прячем в трей
+                e.consume();
                 stage.hide();
             } else {
                 watcher.stop();
@@ -132,10 +130,10 @@ public class App extends Application {
 
     // ================= окно запуска =================
     private void buildLauncher() {
-        Label title = new Label("Роскомнадзор");
+        Label title = new Label("Рубеж");
         title.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
 
-        startStop = new AnimatedToggleButton(
+        startStop = new Animation(
                 "/btn_before.png", "/btn_after.png", "/switch_on.mp4", "/switch_off.mp4");
         startStop.setVisualScale(0.4);
         startStop.setOnAction(e -> toggle());
@@ -176,10 +174,10 @@ public class App extends Application {
         cResult.setPrefWidth(110);
         table.getColumns().setAll(List.of(cTime, cName, cPid, cPath, cResult));
 
-        Button addProc = new Button("Добавить иноагента");
+        Button addProc = new Button("Добавить");
         addProc.setOnAction(e -> addProcessDialog());
 
-        Button blockList = new Button("Список иноагентов");
+        Button blockList = new Button("Список");
         blockList.setOnAction(e -> blocklistDialog());
 
         Button clear = new Button("Очистить журнал");
@@ -197,7 +195,6 @@ public class App extends Application {
 
         statusBar = new Label();
         statusBar.textProperty().bind(status);
-        // цвет статуса зависит от состояния монитора
         status.addListener((obs, was, now) ->
                 statusBar.setStyle(now.contains("активен")
                         ? "-fx-font-weight: bold; -fx-text-fill: #2a6f2a;"
@@ -228,7 +225,7 @@ public class App extends Application {
     private void requestAdmin() {
         Dialog<String> dlg = new Dialog<>();
         dlg.setTitle("Вход администратора");
-        dlg.setHeaderText("Введите пароль администратора");
+        dlg.setHeaderText("Введите пароль");
 
         PasswordField pf = new PasswordField();
         pf.setPromptText("пароль");
@@ -338,7 +335,7 @@ public class App extends Application {
     // ---------- просмотр и удаление из блок-листа ----------
     private void blocklistDialog() {
         Dialog<Void> dlg = new Dialog<>();
-        dlg.setTitle("Список иноагентов");
+        dlg.setTitle("Список");
         dlg.setHeaderText("Правила блокировки (файл blocklist.txt)");
 
         TextField filter = new TextField();
@@ -393,7 +390,7 @@ public class App extends Application {
         if (startStop.isSelected()) {
             try {
                 watcher.start();
-                status.set("Чебурнет включён");
+                status.set("Рубеж включён");
             } catch (Exception ex) {
                 startStop.setSelected(false);
                 new Alert(Alert.AlertType.ERROR,
@@ -401,7 +398,7 @@ public class App extends Application {
             }
         } else {
             watcher.stop();
-            status.set("Чебурнет остановлен");
+            status.set("Рубеж остановлен");
         }
         startStop.animate(startStop.isSelected());
     }
@@ -410,7 +407,7 @@ public class App extends Application {
         Platform.runLater(() -> {
             if ("STOPPED".equals(type)) {
                 startStop.setSelected(false);
-                status.set("Чебурнет остановлен");
+                status.set("Рубеж остановлен");
                 return;
             }
             if (ev == null) return;
@@ -446,7 +443,7 @@ public class App extends Application {
             menu.add(adminItem);
             menu.add(exitItem);
 
-            trayIcon = new TrayIcon(img, "Роскомнадзор", menu);
+            trayIcon = new TrayIcon(img, "Рубеж", menu);
             trayIcon.setImageAutoSize(true);
             SystemTray.getSystemTray().add(trayIcon);
         } catch (Exception e) {
@@ -465,7 +462,7 @@ public class App extends Application {
     private void saveSettings() {
         settings.setProperty("admin.pass", passHash);
         try (OutputStream os = new FileOutputStream("settings.properties")) {
-            settings.store(os, "РКН settings");
+            settings.store(os, "Настройки");
         } catch (Exception e) {
             System.err.println("Ошибка сохранения настроек: " + e.getMessage());
         }

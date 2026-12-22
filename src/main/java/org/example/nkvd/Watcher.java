@@ -44,12 +44,11 @@ public class Watcher {
         }
     }
 
-    /** Живой просмотр блок-листа (изменения видны сразу). */
+    /** Живой просмотр блок-листа*/
     public List<String> getBlocklist() {
         return blocklist;
     }
 
-    /** true, если добавлен; false, если уже был в списке. */
     public boolean addToBlocklist(String entry) {
         String e = entry.toLowerCase();
         if (blocklist.contains(e)) return false;
@@ -57,7 +56,6 @@ public class Watcher {
         return true;
     }
 
-    /** true, если удалён; false, если записи не было. */
     public boolean removeFromBlocklist(String entry) {
         return blocklist.remove(entry.toLowerCase());
     }
@@ -100,7 +98,6 @@ public class Watcher {
         running = true;
         killed.clear();
 
-        // поток ошибок PowerShell — в системной кодировке, чтобы кириллица читалась
         Thread errPump = new Thread(() -> {
             try (BufferedReader er = new BufferedReader(
                     new InputStreamReader(ps.getErrorStream(), Charset.defaultCharset()))) {
@@ -113,7 +110,7 @@ public class Watcher {
         errPump.setDaemon(true);
         errPump.start();
 
-        // основной поток чтения вывода
+        // вывод
         Thread reader = new Thread(() -> {
             try (BufferedReader br = new BufferedReader(
                     new InputStreamReader(ps.getInputStream(), StandardCharsets.UTF_8))) {
