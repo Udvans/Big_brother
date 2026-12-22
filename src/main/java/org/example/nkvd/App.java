@@ -130,7 +130,7 @@ public class App extends Application {
 
     // ================= окно запуска =================
     private void buildLauncher() {
-        Label title = new Label("Рубеж");
+        Label title = new Label("Роскомнадзор");
         title.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
 
         startStop = new Animation(
@@ -174,10 +174,10 @@ public class App extends Application {
         cResult.setPrefWidth(110);
         table.getColumns().setAll(List.of(cTime, cName, cPid, cPath, cResult));
 
-        Button addProc = new Button("Добавить");
+        Button addProc = new Button("Добавить иноагента");
         addProc.setOnAction(e -> addProcessDialog());
 
-        Button blockList = new Button("Список");
+        Button blockList = new Button("Список иноагентов");
         blockList.setOnAction(e -> blocklistDialog());
 
         Button clear = new Button("Очистить журнал");
@@ -196,7 +196,7 @@ public class App extends Application {
         statusBar = new Label();
         statusBar.textProperty().bind(status);
         status.addListener((obs, was, now) ->
-                statusBar.setStyle(now.contains("активен")
+                statusBar.setStyle(now.contains("Ркн активен")
                         ? "-fx-font-weight: bold; -fx-text-fill: #2a6f2a;"
                         : "-fx-font-weight: bold; -fx-text-fill: #a33;"));
 
@@ -390,7 +390,7 @@ public class App extends Application {
         if (startStop.isSelected()) {
             try {
                 watcher.start();
-                status.set("Рубеж включён");
+                status.set("Чебурнет включён");
             } catch (Exception ex) {
                 startStop.setSelected(false);
                 new Alert(Alert.AlertType.ERROR,
@@ -398,7 +398,7 @@ public class App extends Application {
             }
         } else {
             watcher.stop();
-            status.set("Рубеж остановлен");
+            status.set("Чебурнет остановлен");
         }
         startStop.animate(startStop.isSelected());
     }
@@ -407,7 +407,7 @@ public class App extends Application {
         Platform.runLater(() -> {
             if ("STOPPED".equals(type)) {
                 startStop.setSelected(false);
-                status.set("Рубеж остановлен");
+                status.set("Чебурнет остановлен");
                 return;
             }
             if (ev == null) return;
@@ -443,7 +443,7 @@ public class App extends Application {
             menu.add(adminItem);
             menu.add(exitItem);
 
-            trayIcon = new TrayIcon(img, "Рубеж", menu);
+            trayIcon = new TrayIcon(img, "РКН", menu);
             trayIcon.setImageAutoSize(true);
             SystemTray.getSystemTray().add(trayIcon);
         } catch (Exception e) {
